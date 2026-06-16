@@ -160,6 +160,7 @@ export const directors: Director[] = [
     { id: "the-martian", titleKo: "마션", titleOriginal: "The Martian", year: 2015 },
     { id: "the-last-duel", titleKo: "라스트 듀얼: 최후의 결투", titleOriginal: "The Last Duel", year: 2021 },
     { id: "napoleon", titleKo: "나폴레옹", titleOriginal: "Napoleon", year: 2023 },
+    { id: "gladiator-ii", titleKo: "글래디에이터 II", titleOriginal: "Gladiator II", year: 2024 },
   ]),
   defineDirector(14, "francis-ford-coppola", "프랜시스 포드 코폴라", "Francis Ford Coppola", [
     { id: "the-rain-people", titleKo: "레인 피플", titleOriginal: "The Rain People", year: 1969 },
@@ -276,6 +277,7 @@ export const directors: Director[] = [
     { id: "volver", titleKo: "귀향", titleOriginal: "Volver", year: 2006 },
     { id: "pain-and-glory", titleKo: "페인 앤 글로리", titleOriginal: "Pain and Glory", year: 2019 },
     { id: "parallel-mothers", titleKo: "패러렐 마더스", titleOriginal: "Parallel Mothers", year: 2021 },
+    { id: "the-room-next-door", titleKo: "룸 넥스트 도어", titleOriginal: "The Room Next Door", year: 2024 },
   ]),
   defineDirector(25, "james-cameron", "제임스 카메론", "James Cameron", [
     { id: "the-terminator", titleKo: "터미네이터", titleOriginal: "The Terminator", year: 1984 },
@@ -286,6 +288,7 @@ export const directors: Director[] = [
     { id: "titanic", titleKo: "타이타닉", titleOriginal: "Titanic", year: 1997 },
     { id: "avatar", titleKo: "아바타", titleOriginal: "Avatar", year: 2009 },
     { id: "avatar-the-way-of-water", titleKo: "아바타: 물의 길", titleOriginal: "Avatar: The Way of Water", year: 2022 },
+    { id: "avatar-fire-and-ash", titleKo: "아바타: 불과 재", titleOriginal: "Avatar: Fire and Ash", year: 2025 },
   ]),
   defineDirector(26, "coen-brothers", "코엔 형제", "Coen Brothers", [
     { id: "blood-simple", titleKo: "블러드 심플", titleOriginal: "Blood Simple", year: 1984 },
@@ -328,6 +331,7 @@ export const directors: Director[] = [
     { id: "inside-man", titleKo: "인사이드 맨", titleOriginal: "Inside Man", year: 2006 },
     { id: "blac-k-klansman", titleKo: "블랙클랜스맨", titleOriginal: "BlacKkKlansman", year: 2018 },
     { id: "da-5-bloods", titleKo: "Da 5 블러드", titleOriginal: "Da 5 Bloods", year: 2020 },
+    { id: "highest-2-lowest", titleKo: "하이스트 2 로우스트", titleOriginal: "Highest 2 Lowest", year: 2025 },
   ]),
   defineDirector(30, "wong-kar-wai", "왕가위", "Wong Kar-wai", [
     { id: "as-tears-go-by", titleKo: "열혈남아", titleOriginal: "As Tears Go By", year: 1988 },
@@ -348,6 +352,11 @@ export const directors: Director[] = [
     { id: "the-day-he-arrives", titleKo: "북촌방향", titleOriginal: "The Day He Arrives", year: 2011 },
     { id: "right-now-wrong-then", titleKo: "지금은맞고그때는틀리다", titleOriginal: "Right Now, Wrong Then", year: 2015 },
     { id: "the-novelists-film", titleKo: "소설가의 영화", titleOriginal: "The Novelist's Film", year: 2022 },
+    { id: "in-water", titleKo: "물안에서", titleOriginal: "In Water", year: 2023 },
+    { id: "in-our-day", titleKo: "우리의 하루", titleOriginal: "In Our Day", year: 2023 },
+    { id: "a-travelers-needs", titleKo: "여행자의 필요", titleOriginal: "A Traveler's Needs", year: 2024 },
+    { id: "by-the-stream", titleKo: "수유천", titleOriginal: "By the Stream", year: 2024 },
+    { id: "what-does-that-nature-say-to-you", titleKo: "그 자연이 네게 뭐라고 하니", titleOriginal: "What Does That Nature Say to You", year: 2025 },
   ]),
   defineDirector(32, "richard-linklater", "리처드 링클레이터", "Richard Linklater", [
     { id: "slacker", titleKo: "슬래커", titleOriginal: "Slacker", year: 1990 },
@@ -360,6 +369,8 @@ export const directors: Director[] = [
     { id: "boyhood", titleKo: "보이후드", titleOriginal: "Boyhood", year: 2014 },
     { id: "everybody-wants-some", titleKo: "에브리바디 원츠 섬!!", titleOriginal: "Everybody Wants Some!!", year: 2016 },
     { id: "hit-man", titleKo: "히트맨", titleOriginal: "Hit Man", year: 2023 },
+    { id: "blue-moon", titleKo: "블루 문", titleOriginal: "Blue Moon", year: 2025 },
+    { id: "nouvelle-vague", titleKo: "누벨바그", titleOriginal: "Nouvelle Vague", year: 2025 },
   ]),
   defineDirector(33, "david-fincher", "데이비드 핀처", "David Fincher", [
     { id: "alien-3", titleKo: "에이리언 3", titleOriginal: "Alien 3", year: 1992 },
@@ -380,6 +391,7 @@ export const directors: Director[] = [
     { id: "thirst", titleKo: "박쥐", titleOriginal: "Thirst", year: 2009 },
     { id: "the-handmaiden", titleKo: "아가씨", titleOriginal: "The Handmaiden", year: 2016 },
     { id: "decision-to-leave", titleKo: "헤어질 결심", titleOriginal: "Decision to Leave", year: 2022 },
+    { id: "no-other-choice", titleKo: "어쩔수가없다", titleOriginal: "No Other Choice", year: 2025 },
   ]),
   defineDirector(35, "quentin-tarantino", "쿠엔틴 타란티노", "Quentin Tarantino", [
     { id: "reservoir-dogs", titleKo: "저수지의 개들", titleOriginal: "Reservoir Dogs", year: 1992 },
@@ -423,6 +435,7 @@ export const directors: Director[] = [
     { id: "crimson-peak", titleKo: "크림슨 피크", titleOriginal: "Crimson Peak", year: 2015 },
     { id: "the-shape-of-water", titleKo: "셰이프 오브 워터: 사랑의 모양", titleOriginal: "The Shape of Water", year: 2017 },
     { id: "nightmare-alley", titleKo: "나이트메어 앨리", titleOriginal: "Nightmare Alley", year: 2021 },
+    { id: "frankenstein-2025", titleKo: "프랑켄슈타인", titleOriginal: "Frankenstein", year: 2025 },
   ]),
   defineDirector(39, "denis-villeneuve", "드니 빌뇌브", "Denis Villeneuve", [
     { id: "polytechnique", titleKo: "폴리테크닉", titleOriginal: "Polytechnique", year: 2009 },
@@ -456,6 +469,7 @@ export const directors: Director[] = [
     { id: "the-grand-budapest-hotel", titleKo: "그랜드 부다페스트 호텔", titleOriginal: "The Grand Budapest Hotel", year: 2014 },
     { id: "the-french-dispatch", titleKo: "프렌치 디스패치", titleOriginal: "The French Dispatch", year: 2021 },
     { id: "asteroid-city", titleKo: "애스터로이드 시티", titleOriginal: "Asteroid City", year: 2023 },
+    { id: "the-phoenician-scheme", titleKo: "페니키안 스킴", titleOriginal: "The Phoenician Scheme", year: 2025 },
   ]),
   defineDirector(42, "christopher-nolan", "크리스토퍼 놀란", "Christopher Nolan", [
     { id: "following", titleKo: "미행", titleOriginal: "Following", year: 1998 },
@@ -479,6 +493,7 @@ export const directors: Director[] = [
     { id: "the-master", titleKo: "마스터", titleOriginal: "The Master", year: 2012 },
     { id: "phantom-thread", titleKo: "팬텀 스레드", titleOriginal: "Phantom Thread", year: 2017 },
     { id: "licorice-pizza", titleKo: "리코리쉬 피자", titleOriginal: "Licorice Pizza", year: 2021 },
+    { id: "one-battle-after-another", titleKo: "원 배틀 애프터 어나더", titleOriginal: "One Battle After Another", year: 2025 },
   ]),
   defineDirector(44, "jia-zhangke", "지아장커", "Jia Zhangke", [
     { id: "xiao-wu", titleKo: "소무", titleOriginal: "Xiao Wu", year: 1997 },
@@ -489,6 +504,7 @@ export const directors: Director[] = [
     { id: "a-touch-of-sin", titleKo: "천주정", titleOriginal: "A Touch of Sin", year: 2013 },
     { id: "mountains-may-depart", titleKo: "산하고인", titleOriginal: "Mountains May Depart", year: 2015 },
     { id: "ash-is-purest-white", titleKo: "강호아녀", titleOriginal: "Ash Is Purest White", year: 2018 },
+    { id: "caught-by-the-tides", titleKo: "풍류일대", titleOriginal: "Caught by the Tides", year: 2024 },
   ]),
   defineDirector(45, "sofia-coppola", "소피아 코폴라", "Sofia Coppola", [
     { id: "the-virgin-suicides", titleKo: "처녀 자살 소동", titleOriginal: "The Virgin Suicides", year: 1999 },
@@ -518,6 +534,7 @@ export const directors: Director[] = [
     { id: "the-favourite", titleKo: "더 페이버릿: 여왕의 여자", titleOriginal: "The Favourite", year: 2018 },
     { id: "poor-things", titleKo: "가여운 것들", titleOriginal: "Poor Things", year: 2023 },
     { id: "kinds-of-kindness", titleKo: "카인즈 오브 카인드니스", titleOriginal: "Kinds of Kindness", year: 2024 },
+    { id: "bugonia", titleKo: "부고니아", titleOriginal: "Bugonia", year: 2025 },
   ]),
   defineDirector(48, "celine-sciamma", "셀린 시아마", "Celine Sciamma", [
     { id: "water-lilies", titleKo: "워터 릴리스", titleOriginal: "Water Lilies", year: 2007 },

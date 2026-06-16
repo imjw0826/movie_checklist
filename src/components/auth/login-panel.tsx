@@ -57,11 +57,7 @@ export function LoginPanel() {
   return (
     <main className="shell shell--centered">
       <section className="login-card">
-        <p className="eyebrow">Director Index</p>
         <h1>감독 체크리스트에 로그인</h1>
-        <p className="login-copy">
-          이메일과 비밀번호로 회원가입하거나 로그인해서 감상 기록을 동기화합니다.
-        </p>
 
         <div className="auth-mode-switch" role="tablist" aria-label="인증 방식">
           <button

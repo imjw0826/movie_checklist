@@ -7,8 +7,9 @@ import { ChecklistView } from "@/components/checklist/checklist-view";
 import type { MovieState } from "@/types/movie";
 
 describe("ChecklistView", () => {
-  it("filters movies by search and watched filter", async () => {
+  it("filters movies by search", async () => {
     const user = userEvent.setup();
+    const bongJoonHo = directors.find((director) => director.id === "bong-joon-ho")!;
     const states: Record<string, MovieState> = {
       parasite: { movieId: "parasite", watched: true, rating: 5, updatedAt: null },
       oldboy: { movieId: "oldboy", watched: false, rating: null, updatedAt: null },
@@ -16,7 +17,7 @@ describe("ChecklistView", () => {
 
     render(
       <ChecklistView
-        directors={directors.slice(0, 3)}
+        directors={[bongJoonHo]}
         movieStates={states}
         syncSnapshot={{ lastSyncedAt: null, pendingCount: 0 }}
         onToggleWatched={vi.fn()}
@@ -25,21 +26,21 @@ describe("ChecklistView", () => {
     );
 
     await user.type(screen.getByLabelText("감독명 또는 영화명 검색"), "기생충");
-    await user.click(screen.getByRole("button", { name: "본 영화" }));
     await user.click(screen.getByRole("button", { name: /봉준호/ }));
 
     expect(screen.getByText("기생충")).toBeInTheDocument();
     expect(screen.queryByText("올드보이")).not.toBeInTheDocument();
   });
 
-  it("fires callbacks for watched toggle and disables ratings for unwatched movies", async () => {
+  it("fires callbacks for ratings", async () => {
     const user = userEvent.setup();
+    const bongJoonHo = directors.find((director) => director.id === "bong-joon-ho")!;
     const onToggleWatched = vi.fn();
     const onSetRating = vi.fn();
 
     render(
       <ChecklistView
-        directors={directors.slice(0, 1)}
+        directors={[bongJoonHo]}
         movieStates={{}}
         syncSnapshot={{ lastSyncedAt: null, pendingCount: 0 }}
         onToggleWatched={onToggleWatched}
@@ -48,10 +49,9 @@ describe("ChecklistView", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /봉준호/ }));
-    await user.click(screen.getAllByRole("button", { name: "안 봄" })[0]);
-    await user.click(screen.getAllByRole("button", { name: "0.5점" })[0]);
+    await user.click(screen.getAllByLabelText("0.5점")[0]);
 
-    expect(onToggleWatched).toHaveBeenCalled();
+    expect(onToggleWatched).not.toHaveBeenCalled();
     expect(onSetRating).toHaveBeenCalledWith("barking-dogs-never-bite", 0.5);
   });
 });

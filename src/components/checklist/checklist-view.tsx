@@ -1,10 +1,11 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import Link from "next/link";
-import { useDeferredValue, useState } from "react";
-import { getDirectorProgress, getVisibleDirectors, formatSyncLabel } from "@/lib/catalog";
-import type { Director, MovieFilter, MovieState, RatingValue, SyncSnapshot } from "@/types/movie";
+import { useRouter } from "next/navigation";
+import { useDeferredValue, useEffect, useState } from "react";
+import { getDirectorProgress, getVisibleDirectors } from "@/lib/catalog";
+import type { Director, MovieState, RatingValue, SyncSnapshot } from "@/types/movie";
 import { StarRating } from "@/components/checklist/star-rating";
 
 type ChecklistViewProps = {
@@ -18,36 +19,49 @@ type ChecklistViewProps = {
   readOnly?: boolean;
 };
 
-const FILTERS: { label: string; value: MovieFilter }[] = [
-  { label: "전체", value: "all" },
-  { label: "본 영화", value: "watched" },
-  { label: "안 본 영화", value: "unwatched" },
-  { label: "평점 있음", value: "rated" },
-];
-
 export function ChecklistView({
   directors,
   movieStates,
-  syncSnapshot,
-  userEmail,
-  isAdmin = false,
-  onToggleWatched,
   onSetRating,
   readOnly = false,
 }: ChecklistViewProps) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [queryInput, setQueryInput] = useState("");
   const [isComposing, setIsComposing] = useState(false);
-  const [filter, setFilter] = useState<MovieFilter>("all");
+  const [isAccountLaunching, setIsAccountLaunching] = useState(false);
   const [openDirectorIds, setOpenDirectorIds] = useState<string[]>([]);
   const deferredQuery = useDeferredValue(query);
 
   const directorLookup = Object.fromEntries(directors.map((director) => [director.id, director]));
-  const visibleDirectors = getVisibleDirectors(directors, movieStates, deferredQuery, filter);
-  const syncLabel =
-    syncSnapshot.pendingCount > 0
-      ? `${syncSnapshot.pendingCount}건 저장 중`
-      : formatSyncLabel(syncSnapshot.lastSyncedAt);
+  const visibleDirectors = getVisibleDirectors(directors, movieStates, deferredQuery, "all");
+  const [columnCount, setColumnCount] = useState(1);
+  const directorColumns = Array.from({ length: columnCount }, () => [] as typeof visibleDirectors);
+
+  visibleDirectors.forEach((director, directorIndex) => {
+    directorColumns[directorIndex % columnCount].push(director);
+  });
+
+  useEffect(() => {
+    function syncColumnCount() {
+      if (window.innerWidth >= 1380) {
+        setColumnCount(3);
+        return;
+      }
+
+      if (window.innerWidth >= 980) {
+        setColumnCount(2);
+        return;
+      }
+
+      setColumnCount(1);
+    }
+
+    syncColumnCount();
+    window.addEventListener("resize", syncColumnCount);
+
+    return () => window.removeEventListener("resize", syncColumnCount);
+  }, []);
 
   function toggleDirector(directorId: string) {
     setOpenDirectorIds((currentIds) =>
@@ -57,15 +71,24 @@ export function ChecklistView({
     );
   }
 
+  function openSettings(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+
+    if (isAccountLaunching) {
+      return;
+    }
+
+    setIsAccountLaunching(true);
+    window.setTimeout(() => {
+      router.push("/settings");
+    }, 340);
+  }
+
   return (
     <main className="shell shell--catalog">
       <section className="catalog-topbar">
         <div className="catalog-brand">
-          <p className="eyebrow">Director Index</p>
           <h1>감독 체크리스트</h1>
-          <p className="catalog-copy">
-            감독별 필모그래피를 가볍고 단정한 카드 레이아웃으로 정리했습니다.
-          </p>
         </div>
         <div className="catalog-tools">
           <input
@@ -88,34 +111,20 @@ export function ChecklistView({
             aria-label="감독명 또는 영화명 검색"
           />
           <div className="catalog-meta">
-            <span className="sync-chip">{syncLabel}</span>
-            {userEmail ? <span className="email-chip">{userEmail}</span> : null}
-            {!readOnly && isAdmin ? (
-              <Link className="ghost-link" href="/admin">
-                관리자
-              </Link>
-            ) : null}
             {!readOnly ? (
-              <Link className="ghost-link" href="/settings">
-                설정
+              <Link
+                className={isAccountLaunching ? "account-link account-link--launching" : "account-link"}
+                href="/settings"
+                onClick={openSettings}
+                aria-label="계정 및 설정"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="account-link__icon">
+                  <path d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Z" />
+                  <path d="M4.8 20.2c.9-3.5 3.6-5.5 7.2-5.5s6.3 2 7.2 5.5" />
+                </svg>
               </Link>
             ) : null}
           </div>
-        </div>
-      </section>
-
-      <section className="filter-bar" role="tablist" aria-label="영화 필터">
-        <div className="filter-row">
-          {FILTERS.map((entry) => (
-            <button
-              key={entry.value}
-              type="button"
-              className={entry.value === filter ? "filter-chip filter-chip--active" : "filter-chip"}
-              onClick={() => setFilter(entry.value)}
-            >
-              {entry.label}
-            </button>
-          ))}
         </div>
       </section>
 
@@ -128,98 +137,91 @@ export function ChecklistView({
           </div>
         ) : null}
 
-        {visibleDirectors.map((director) => {
-          const isOpen = openDirectorIds.includes(director.id);
-          const progress = getDirectorProgress(directorLookup[director.id] ?? director, movieStates);
-          const cardStyle = {
-            "--card-progress": `${progress.percentage}%`,
-          } as CSSProperties;
+        {directorColumns.map((columnDirectors, columnIndex) => (
+          <div className="director-column" key={`director-column-${columnIndex}`}>
+            {columnDirectors.map((director) => {
+              const isOpen = openDirectorIds.includes(director.id);
+              const progress = getDirectorProgress(directorLookup[director.id] ?? director, movieStates);
+              const directorIndex = visibleDirectors.findIndex((visibleDirector) => visibleDirector.id === director.id);
+              const cardStyle = {
+                "--card-progress": `${progress.percentage}%`,
+                "--card-order-delay": `${Math.min(directorIndex * 14, 180)}ms`,
+              } as CSSProperties;
 
-          return (
-            <article
-              key={director.id}
-              className={isOpen ? "director-card director-card--open" : "director-card"}
-              style={cardStyle}
-            >
-              <button
-                type="button"
-                className="director-toggle"
-                onClick={() => toggleDirector(director.id)}
-                aria-expanded={isOpen}
-              >
-                <div className="director-heading">
-                  <span className="director-index">{String(director.sortOrder).padStart(2, "0")}</span>
-                  <div>
-                    <p className="director-name">{director.nameKo}</p>
-                    <p className="director-name-sub">{director.nameOriginal}</p>
-                  </div>
-                </div>
-                <div className="director-meta">
-                  <span>
-                    {progress.watchedCount}/{progress.totalCount}
-                  </span>
-                  <strong>{progress.percentage}%</strong>
-                  <small>{isOpen ? "CLOSE" : "OPEN"}</small>
-                </div>
-              </button>
-
-              {isOpen ? (
-                <div className="movie-list">
-                  <div className="director-detail-progress">
-                    <div className="director-detail-progress__copy">
-                      <strong>{progress.percentage}%</strong>
-                      <span>
-                        {progress.watchedCount} / {progress.totalCount} watched
-                      </span>
+              return (
+                <article
+                  key={director.id}
+                  className={isOpen ? "director-card director-card--open" : "director-card"}
+                  style={cardStyle}
+                >
+                  <button
+                    type="button"
+                    className="director-toggle"
+                    onClick={() => toggleDirector(director.id)}
+                    aria-expanded={isOpen}
+                  >
+                    <div className="director-heading">
+                      <span className="director-index">{String(director.sortOrder).padStart(2, "0")}</span>
+                      <div>
+                        <p className="director-name">{director.nameKo}</p>
+                        <p className="director-name-sub">{director.nameOriginal}</p>
+                      </div>
                     </div>
-                    <div className="director-detail-progress__bar" aria-hidden="true">
-                      <div
-                        className="director-detail-progress__fill"
-                        style={{ width: `${progress.percentage}%` }}
-                      />
+                    <div className="director-meta">
+                      <span>{progress.watchedCount}/{progress.totalCount}</span>
                     </div>
-                  </div>
-                  {director.movies.map((movie) => {
-                    const state = movieStates[movie.id];
-                    const watched = state?.watched ?? false;
+                  </button>
 
-                    return (
-                      <div
-                        key={movie.id}
-                        className={watched ? "movie-row movie-row--watched" : "movie-row"}
-                      >
-                        <div className="movie-copy">
-                          <p className="movie-title">{movie.titleKo}</p>
-                          <p className="movie-meta">
-                            {movie.year}
-                            {movie.titleOriginal ? ` · ${movie.titleOriginal}` : ""}
-                          </p>
+                  {isOpen ? (
+                    <div className="movie-list">
+                      <div className="director-detail-progress">
+                        <div className="director-detail-progress__copy">
+                          <strong>{progress.percentage}%</strong>
+                          <span>
+                            {progress.watchedCount} / {progress.totalCount} watched
+                          </span>
                         </div>
-                        <div className="movie-actions">
-                          <button
-                            type="button"
-                            className={watched ? "watch-toggle watch-toggle--active" : "watch-toggle"}
-                            onClick={() => onToggleWatched(movie.id, !watched)}
-                            disabled={readOnly}
-                            aria-pressed={watched}
-                          >
-                            {watched ? "봤음" : "안 봄"}
-                          </button>
-                          <StarRating
-                            title={movie.titleKo}
-                            value={state?.rating ?? null}
-                            onChange={(rating) => onSetRating(movie.id, rating)}
-                            disabled={readOnly}
+                        <div className="director-detail-progress__bar" aria-hidden="true">
+                          <div
+                            className="director-detail-progress__fill"
+                            style={{ width: `${progress.percentage}%` }}
                           />
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </article>
-          );
-        })}
+                      {director.movies.map((movie) => {
+                        const state = movieStates[movie.id];
+                        const watched = state?.watched ?? false;
+
+                        return (
+                          <div
+                            key={movie.id}
+                            className={watched ? "movie-row movie-row--watched" : "movie-row"}
+                          >
+                            <div className="movie-copy">
+                              <p className="movie-title">{movie.titleKo}</p>
+                              <p className="movie-meta">
+                                {movie.year}
+                                {movie.titleOriginal ? ` · ${movie.titleOriginal}` : ""}
+                              </p>
+                            </div>
+                            <div className="movie-actions">
+                              <StarRating
+                                title={movie.titleKo}
+                                value={state?.rating ?? null}
+                                onChange={(rating) => onSetRating(movie.id, rating)}
+                                disabled={readOnly}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        ))}
       </section>
     </main>
   );

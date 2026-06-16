@@ -46,20 +46,19 @@ export function StarRating({
             </span>
           </span>
         ))}
+        <div className="star-rating__actions">
+          {RATING_STEPS.map((step) => (
+            <button
+              key={step}
+              type="button"
+              className="star-rating__action"
+              onClick={() => onChange(step)}
+              disabled={disabled}
+              aria-label={`${step}점`}
+            />
+          ))}
+        </div>
       </div>
-      <div className="star-rating__actions">
-        {RATING_STEPS.map((step) => (
-          <button
-            key={step}
-            type="button"
-            className="star-rating__action"
-            onClick={() => onChange(step)}
-            disabled={disabled}
-            aria-label={`${step}점`}
-          />
-        ))}
-      </div>
-      <span className="star-rating__value">{value ? `${value.toFixed(1)}점` : "미평가"}</span>
     </div>
   );
 }

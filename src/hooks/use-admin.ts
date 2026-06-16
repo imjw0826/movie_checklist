@@ -7,34 +7,35 @@ import { useAuth } from "@/components/providers/auth-provider";
 
 export function useAdmin() {
   const { user, isLoading: authLoading } = useAuth();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [remoteIsAdmin, setRemoteIsAdmin] = useState(false);
+  const [remoteIsLoading, setRemoteIsLoading] = useState(true);
+  const email = user?.email ?? null;
+  const canCheckAdmin = Boolean(email && firestore);
 
   useEffect(() => {
-    if (authLoading) {
-      return;
-    }
+    const db = firestore;
 
-    if (!user?.email || !firestore) {
-      setIsAdmin(false);
-      setIsLoading(false);
+    if (authLoading || !email || !db) {
       return;
     }
 
     return onSnapshot(
-      doc(firestore, "config/admins"),
+      doc(db, "config/admins"),
       (snap) => {
         const emails: string[] = snap.data()?.emails ?? [];
-        setIsAdmin(emails.includes(user.email!));
-        setIsLoading(false);
+        setRemoteIsAdmin(emails.includes(email));
+        setRemoteIsLoading(false);
       },
       () => {
         // Permission denied means the user is not in the admin list
-        setIsAdmin(false);
-        setIsLoading(false);
+        setRemoteIsAdmin(false);
+        setRemoteIsLoading(false);
       },
     );
-  }, [authLoading, user?.email]);
+  }, [authLoading, email]);
 
-  return { isAdmin, isLoading };
+  return {
+    isAdmin: canCheckAdmin ? remoteIsAdmin : false,
+    isLoading: authLoading || (canCheckAdmin ? remoteIsLoading : false),
+  };
 }

@@ -30,7 +30,6 @@ export function useCatalog(onError: (message: string) => void) {
       () => {
         setCatalog(seedDirectors);
         setIsLoading(false);
-        onError("카탈로그를 불러오지 못해 기본 목록을 사용합니다.");
       },
     );
   }, [onError]);
