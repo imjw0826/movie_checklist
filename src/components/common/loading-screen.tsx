@@ -2,8 +2,12 @@ export function LoadingScreen({ label = "불러오는 중..." }: { label?: strin
   return (
     <main className="shell shell--centered">
       <div className="loading-card">
-        <div className="spinner" aria-hidden="true" />
-        <p>{label}</p>
+        <div className="loading-dots" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <p className="loading-label">{label}</p>
       </div>
     </main>
   );

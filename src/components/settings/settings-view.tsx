@@ -36,7 +36,10 @@ export function SettingsView({ email, catalog, syncSnapshot, movieStates, isAdmi
     <main className="shell shell--narrow shell--centered">
       <section className="settings-card">
         <Link href="/" className="settings-close" aria-label="체크리스트로 돌아가기">
-          ×
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="settings-close__icon">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
         </Link>
         <div className="settings-header">
           <div>

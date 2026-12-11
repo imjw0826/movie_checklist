@@ -59,7 +59,7 @@ export function LoginPanel() {
       <section className="login-card">
         <h1>감독 체크리스트에 로그인</h1>
 
-        <div className="auth-mode-switch" role="tablist" aria-label="인증 방식">
+        <div className="auth-mode-switch" role="tablist" aria-label="인증 방식" data-mode={mode}>
           <button
             type="button"
             className={mode === "signin" ? "auth-mode auth-mode--active" : "auth-mode"}

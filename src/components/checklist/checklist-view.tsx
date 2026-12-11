@@ -145,7 +145,7 @@ export function ChecklistView({
               const directorIndex = visibleDirectors.findIndex((visibleDirector) => visibleDirector.id === director.id);
               const cardStyle = {
                 "--card-progress": `${progress.percentage}%`,
-                "--card-order-delay": `${Math.min(directorIndex * 14, 180)}ms`,
+                "--card-order-delay": `${Math.min(directorIndex * 40, 240)}ms`,
               } as CSSProperties;
 
               return (
@@ -161,7 +161,7 @@ export function ChecklistView({
                     aria-expanded={isOpen}
                   >
                     <div className="director-heading">
-                      <span className="director-index">{String(director.sortOrder).padStart(2, "0")}</span>
+                      <span className="director-index">{director.sortOrder}</span>
                       <div>
                         <p className="director-name">{director.nameKo}</p>
                         <p className="director-name-sub">{director.nameOriginal}</p>
