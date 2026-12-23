@@ -671,7 +671,10 @@ button {
 
 .movie-row {
   display: grid;
-  gap: 8px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
   padding: 10px 16px;
   border-top: 1px solid var(--border);
   transition: background-color var(--duration-quick) ease-out;
@@ -691,6 +694,25 @@ button {
 
 .movie-copy {
   min-width: 0;
+}
+
+.movie-row > .movie-actions {
+  grid-column: 2;
+}
+
+.movie-poster {
+  grid-row: span 2;
+  align-self: start;
+  width: 32px;
+  height: 48px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.movie-poster--empty {
+  display: block;
 }
 
 .movie-title {
@@ -986,8 +1008,120 @@ button {
 .admin-movie-row {
   display: grid;
   gap: 8px;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 120px auto;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 96px auto;
   align-items: center;
+}
+
+/* ── Catalog requests ────────────────────────────────────────────────── */
+
+.request-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.request-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.request-head h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.request-hint {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.request-form {
+  margin-top: 8px;
+}
+
+.request-grid {
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.request-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.request-list {
+  display: grid;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+}
+
+.request-list__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.request-list__meta {
+  color: var(--muted-foreground);
+  font-weight: 400;
+  font-size: 0.75rem;
+}
+
+.request-list__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.request-review {
+  margin-bottom: 16px;
+}
+
+.status-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--accent-strong);
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.status-pill--approved {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.status-pill--rejected {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .request-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Toast ───────────────────────────────────────────────────────────────── */
@@ -1073,8 +1207,17 @@ button {
 
 @media (min-width: 860px) {
   .movie-row {
-    grid-template-columns: minmax(0, 1fr) 108px;
+    grid-template-columns: 32px minmax(0, 1fr) 108px;
     align-items: center;
+  }
+
+  .movie-poster {
+    grid-row: auto;
+    align-self: center;
+  }
+
+  .movie-row > .movie-actions {
+    grid-column: 3;
   }
 
   .movie-actions {

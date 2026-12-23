@@ -42,6 +42,7 @@ function SettingsAppContent({
 
   return (
     <SettingsView
+      uid={uid}
       email={email}
       catalog={catalog}
       movieStates={movieStates}

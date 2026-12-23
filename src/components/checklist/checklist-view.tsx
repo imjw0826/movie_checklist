@@ -7,6 +7,7 @@ import { useDeferredValue, useEffect, useState } from "react";
 import { getDirectorProgress, getVisibleDirectors } from "@/lib/catalog";
 import type { Director, MovieState, RatingValue, SyncSnapshot } from "@/types/movie";
 import { StarRating } from "@/components/checklist/star-rating";
+import { posterUrl } from "@/lib/posters";
 
 type ChecklistViewProps = {
   directors: Director[];
@@ -197,6 +198,7 @@ export function ChecklistView({
                             key={movie.id}
                             className={watched ? "movie-row movie-row--watched" : "movie-row"}
                           >
+                            <MoviePoster src={posterUrl(movie)} title={movie.titleKo} />
                             <div className="movie-copy">
                               <p className="movie-title">{movie.titleKo}</p>
                               <p className="movie-meta">
@@ -224,5 +226,28 @@ export function ChecklistView({
         ))}
       </section>
     </main>
+  );
+}
+
+function MoviePoster({ src, title }: { src: string | null; title: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return <span className="movie-poster movie-poster--empty" aria-hidden="true" />;
+  }
+
+  return (
+    // TMDB 이미지는 이미 작은 크기(w92)로 받아 오므로 next/image 최적화를 거치지 않는다.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className="movie-poster"
+      src={src}
+      alt={`${title} 포스터`}
+      width={32}
+      height={48}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
   );
 }

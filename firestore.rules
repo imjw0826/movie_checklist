@@ -11,6 +11,36 @@ service cloud.firestore {
         request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
     }
 
+    // 감독·영화 추가 요청: 로그인한 사용자는 자기 이름으로 '대기' 요청만 만들 수 있고,
+    // 자기 요청만 읽는다. 승인·거절(상태 변경)과 삭제는 관리자만 한다.
+    match /requests/{requestId} {
+      function isAdmin() {
+        return request.auth != null &&
+          request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
+      }
+      function validNew(d) {
+        return d.keys().hasOnly(['directorId', 'directorNameKo', 'directorNameOriginal', 'titleKo', 'titleOriginal',
+                                 'year', 'note', 'requesterUid', 'requesterEmail', 'status', 'createdAt'])
+          && d.requesterUid == request.auth.uid
+          && d.status == 'pending'
+          && (d.directorId == null || (d.directorId is string && d.directorId.size() <= 120))
+          && d.directorNameKo is string && d.directorNameKo.size() > 0 && d.directorNameKo.size() <= 60
+          && d.directorNameOriginal is string && d.directorNameOriginal.size() <= 60
+          && d.titleKo is string && d.titleKo.size() > 0 && d.titleKo.size() <= 120
+          && d.titleOriginal is string && d.titleOriginal.size() <= 120
+          && d.year is int && d.year >= 1888 && d.year <= 2100
+          && d.note is string && d.note.size() <= 300
+          && d.createdAt == request.time;
+      }
+
+      allow create: if request.auth != null && validNew(request.resource.data);
+      allow read: if request.auth != null && (resource.data.requesterUid == request.auth.uid || isAdmin());
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
+        && request.resource.data.status in ['approved', 'rejected'];
+      allow delete: if isAdmin();
+    }
+
     match /config/admins {
       allow read: if request.auth != null &&
         request.auth.token.email in resource.data.emails;

@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { getOverallProgress, formatSyncLabel } from "@/lib/catalog";
 import type { Director, MovieState, SyncSnapshot } from "@/types/movie";
+import { RequestForm } from "@/components/requests/request-form";
 
 type SettingsViewProps = {
+  uid?: string;
   email: string | null | undefined;
   catalog: Director[];
   syncSnapshot: SyncSnapshot;
@@ -15,7 +17,7 @@ type SettingsViewProps = {
   onLogout: () => Promise<void>;
 };
 
-export function SettingsView({ email, catalog, syncSnapshot, movieStates, isAdmin = false, onLogout }: SettingsViewProps) {
+export function SettingsView({ uid, email, catalog, syncSnapshot, movieStates, isAdmin = false, onLogout }: SettingsViewProps) {
   const router = useRouter();
   const progress = getOverallProgress(movieStates, catalog);
   const syncCopy = syncSnapshot.pendingCount > 0 ? "변경사항을 저장하는 중입니다." : `${formatSyncLabel(syncSnapshot.lastSyncedAt)} 저장되었습니다.`;
@@ -57,6 +59,8 @@ export function SettingsView({ email, catalog, syncSnapshot, movieStates, isAdmi
             {syncCopy}
           </p>
         </div>
+
+        {uid ? <RequestForm uid={uid} email={email ?? null} catalog={catalog} /> : null}
 
         <div className="settings-actions">
           {isAdmin ? (

@@ -35,4 +35,9 @@ npm run dev
 
 ## 4. 최근 업데이트
 
+2026-12-23
+
+- 영화 목록에 TMDB 포스터를 작게 보여 줍니다. 포스터 경로는 `scripts/fetch-posters.mjs`가 모아 `src/data/posters.json`에 저장합니다. GitHub Actions의 **Fetch TMDB posters**를 실행하면 되고, 저장소 Secrets에 `TMDB_API_KEY`가 있어야 합니다. 관리자 페이지에서 영화마다 포스터 경로를 직접 넣을 수도 있습니다.
+- 설정 화면에 **감독·영화 추가 요청**을 넣었습니다. 사용자가 목록에 없는 영화나 감독을 보내면 관리자 페이지 맨 위에 요청이 쌓이고, 승인하면 카탈로그에 바로 추가됩니다. 새 Firestore 규칙(`firestore.rules`의 `requests`)을 배포해야 동작합니다.
+
 2026-06-17

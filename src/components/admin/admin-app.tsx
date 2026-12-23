@@ -5,7 +5,9 @@ import { useState } from "react";
 import { useCatalog } from "@/hooks/use-catalog";
 import { useToast } from "@/components/providers/toast-provider";
 import { LoadingScreen } from "@/components/common/loading-screen";
-import type { Director } from "@/types/movie";
+import { setRequestStatus, usePendingRequests } from "@/hooks/use-requests";
+import { applyRequest } from "@/lib/requests";
+import type { CatalogRequest, Director } from "@/types/movie";
 
 function emptyDirector(index: number): Director {
   return {
@@ -45,6 +47,37 @@ function AdminEditor({
 }) {
   const { pushToast } = useToast();
   const [draftCatalog, setDraftCatalog] = useState<Director[]>(initialCatalog);
+  const pendingRequests = usePendingRequests(true);
+  const [decidingId, setDecidingId] = useState<string | null>(null);
+
+  /** 승인: 지금 편집 중인 초안에 반영하고 곧바로 저장한 뒤 요청을 '추가됨'으로 바꾼다. */
+  async function approveRequest(request: CatalogRequest) {
+    setDecidingId(request.id);
+    try {
+      const { catalog: nextCatalog, added } = applyRequest(draftCatalog, request);
+      if (added) {
+        await onSave(nextCatalog);
+        setDraftCatalog(nextCatalog);
+      }
+      await setRequestStatus(request.id, "approved");
+      pushToast(added ? `‘${request.titleKo}’을 추가했습니다.` : "이미 목록에 있어 요청만 승인했습니다.", "success");
+    } catch {
+      pushToast("요청을 처리하지 못했습니다.");
+    } finally {
+      setDecidingId(null);
+    }
+  }
+
+  async function rejectRequest(request: CatalogRequest) {
+    setDecidingId(request.id);
+    try {
+      await setRequestStatus(request.id, "rejected");
+    } catch {
+      pushToast("요청을 처리하지 못했습니다.");
+    } finally {
+      setDecidingId(null);
+    }
+  }
 
   function updateDirector(directorIndex: number, patch: Partial<Director>) {
     const nextCatalog = structuredClone(draftCatalog);
@@ -125,6 +158,39 @@ function AdminEditor({
           </button>
         </div>
 
+        {pendingRequests.length > 0 ? (
+          <section className="admin-card request-review" aria-label="추가 요청">
+            <div className="admin-card-header">
+              <strong>추가 요청 {pendingRequests.length}건</strong>
+            </div>
+            <p className="request-hint">승인하면 지금 편집 중인 내용과 함께 바로 저장됩니다.</p>
+            <ul className="request-list">
+              {pendingRequests.map((r) => (
+                <li key={r.id}>
+                  <span className="request-list__title">
+                    {r.titleKo}
+                    {r.titleOriginal ? ` (${r.titleOriginal})` : ""}{" "}
+                    <span className="request-list__meta">
+                      {r.directorNameKo}
+                      {r.directorId ? "" : " · 새 감독"} · {r.year}
+                      {r.requesterEmail ? ` · ${r.requesterEmail}` : ""}
+                      {r.note ? ` · ${r.note}` : ""}
+                    </span>
+                  </span>
+                  <span className="request-list__actions">
+                    <button type="button" className="ghost-link" disabled={decidingId === r.id || isSaving} onClick={() => void rejectRequest(r)}>
+                      반려
+                    </button>
+                    <button type="button" className="primary-button" disabled={decidingId === r.id || isSaving} onClick={() => void approveRequest(r)}>
+                      승인
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <div className="admin-list">
           {draftCatalog.map((director, directorIndex) => (
             <section key={`${director.id}-${directorIndex}`} className="admin-card">
@@ -168,6 +234,12 @@ function AdminEditor({
                       placeholder="원제"
                       value={movie.titleOriginal ?? ""}
                       onChange={(event) => updateMovie(directorIndex, movieIndex, { titleOriginal: event.target.value })}
+                    />
+                    <input
+                      className="text-input"
+                      placeholder="포스터 경로 (TMDB, 예: /abc.jpg)"
+                      value={movie.posterPath ?? ""}
+                      onChange={(event) => updateMovie(directorIndex, movieIndex, { posterPath: event.target.value.trim() || undefined })}
                     />
                     <input
                       className="text-input"
